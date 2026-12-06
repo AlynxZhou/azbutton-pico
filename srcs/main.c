@@ -50,7 +50,6 @@
 #define HID_KEYBOARD_MAX_KEYS 6
 #define HID_KEYBOARD_EVENT_SIZE (2 + HID_KEYBOARD_MAX_KEYS)
 
-#define HID_KEYBOARD_MODIFIER_NONE 0x00
 #define HID_KEYBOARD_MODIFIER_LEFT_CONTROL (1 << 0)
 #define HID_KEYBOARD_MODIFIER_LEFT_SHIFT (1 << 1)
 #define HID_KEYBOARD_MODIFIER_LEFT_ALT (1 << 2)
@@ -59,6 +58,12 @@
 #define HID_KEYBOARD_MODIFIER_RIGHT_SHIFT (1 << 5)
 #define HID_KEYBOARD_MODIFIER_RIGHT_ALT (1 << 6)
 #define HID_KEYBOARD_MODIFIER_RIGHT_GUI (1 << 7)
+// HACK: If you want to change modifier, edit this.
+#define HID_KEYBOARD_MODIFIER 0x00
+// #define HID_KEYBOARD_MODIFIER (HID_KEYBOARD_MODIFIER_LEFT_CONTROL | \
+// 			       HID_KEYBOARD_MODIFIER_LEFT_SHIFT | \
+// 			       HID_KEYBOARD_MODIFIER_LEFT_ALT | \
+// 			       HID_KEYBOARD_MODIFIER_LEFT_GUI)
 
 #define HID_KEYBOARD_RESERVED 0x00
 #define HID_KEYBOARD_ERROR_ROLL_OVER 0x01
@@ -69,7 +74,9 @@
 #define HID_KEYBOARD_SCANCODE_F13 0x68
 #define HID_KEYBOARD_SCANCODE_F23 0x72
 #define HID_KEYBOARD_SCANCODE_COFFEE 0xf9
-#define HID_KEYBOARD_SCANCODE_KEY HID_KEYBOARD_SCANCODE_COMPOSE
+// HACK: If you want to change scancode, edit this.
+#define HID_KEYBOARD_SCANCODE HID_KEYBOARD_SCANCODE_COMPOSE
+// #define HID_KEYBOARD_SCANCODE HID_KEYBOARD_SCANCODE_F13
 
 #define BUTTON_PIN 2
 #define LED_PIN 1
@@ -825,12 +832,12 @@ void button_press(struct usb_device *device)
 
 	uint8_t buffer[HID_KEYBOARD_EVENT_SIZE];
 
-	buffer[HID_KEYBOARD_INDEX_MODIFIER] = HID_KEYBOARD_MODIFIER_NONE;
+	buffer[HID_KEYBOARD_INDEX_MODIFIER] = HID_KEYBOARD_MODIFIER;
 	buffer[1] = HID_KEYBOARD_RESERVED;
-	memset(&buffer[HID_KEYBOARD_INDEX_KEYS], 0, HID_KEYBOARD_MAX_KEYS);
+	memset(&buffer[HID_KEYBOARD_INDEX_KEYS], 0x00, HID_KEYBOARD_MAX_KEYS);
 
-	// If you want other keys, modify here.
-	buffer[HID_KEYBOARD_INDEX_KEYS] = HID_KEYBOARD_SCANCODE_KEY;
+	// HACK: If you want more scancodes, append them here.
+	buffer[HID_KEYBOARD_INDEX_KEYS] = HID_KEYBOARD_SCANCODE;
 
 	// We already know which endpoint is for keyboard.
 	usb_endpoint_start_transfer(device->interfaces[0]->endpoints[0], buffer,
@@ -844,10 +851,10 @@ void button_release(struct usb_device *device)
 
 	uint8_t buffer[HID_KEYBOARD_EVENT_SIZE];
 
-	buffer[HID_KEYBOARD_INDEX_MODIFIER] = HID_KEYBOARD_MODIFIER_NONE;
+	buffer[HID_KEYBOARD_INDEX_MODIFIER] = 0x00;
 	buffer[1] = HID_KEYBOARD_RESERVED;
 	// Release is just remove a scancode from previous event.
-	memset(&buffer[HID_KEYBOARD_INDEX_KEYS], 0, HID_KEYBOARD_MAX_KEYS);
+	memset(&buffer[HID_KEYBOARD_INDEX_KEYS], 0x00, HID_KEYBOARD_MAX_KEYS);
 
 	// We already know which endpoint is for keyboard.
 	usb_endpoint_start_transfer(device->interfaces[0]->endpoints[0], buffer,

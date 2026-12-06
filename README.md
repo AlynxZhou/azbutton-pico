@@ -26,7 +26,7 @@ List of board models could be find in [this directory of pico-sdk](https://githu
 
 **NOTE**: If you happen to have the same WaveShare RP2040-Zero board as mine, you may got [this bug](https://github.com/raspberrypi/pico-sdk/issues/1304) which prevents it from working after unplug and replug the USB cable, I already submit [a PR to fix the bug](https://github.com/raspberrypi/pico-sdk/pull/1421).
 
-Take out your pico, connect a LED to GPIO 1 and GND with a resistor, and connect a button to GPIO 2 and 3.3V, then press and hold BOOTSEL button on your pico and connect it with you computer, mount it to somewhere.
+Take out your pico, connect a LED to GPIO 1 and GND with a LED resistor, and connect a button to GPIO 2 and 3.3V, then press and hold BOOTSEL button on your pico and connect it with you computer, mount it to somewhere.
 
 ```
 $ cp lib/azbutton-pico.uf2 /WHERE/YOU/MOUNT/PICO
@@ -36,11 +36,17 @@ It should re-connect to your computer, then you'll see it as a USB HID keyboard,
 
 # Modification
 
+NOTE: Instead of edit code and rebuild the firmware, you could also use the default Compose (Application) key, and remap it on your system (with software if needed), for example, [use udev rules to remap keys](https://wiki.archlinux.org/title/Map_scancodes_to_keycodes#Using_udev). Some keys won't work on macOS, for example F21~F23.
+
 ## Scancode
 
-Search the code for `HID_KEYBOARD_SCANCODE_KEY`, and replace them with other scancodes you define.
+Search the defination of `HID_KEYBOARD_SCANCODE`, and replace value.
 
-NOTE: If you want to use it as a modifier key (Ctrl, Alt, Shift or GUI), it's not the same, because HID uses different bytes for normal key and modifier key. You could edit `button_press()` and `button_release()` to empty the normal key array and change the modifier key byte, but I suggest to keep using Compose (Application) key in code, and remap it on your system, for example, [use udev rules to remap keys](https://wiki.archlinux.org/title/Map_scancodes_to_keycodes#Using_udev). Some keys won't work on macOS, for example F21~F23.
+If you want to send more than one scancodes on one press (why?), append them in `button_press()`.
+
+## Modifier
+
+Search the defination of `HID_KEYBOARD_MODIFIER`, and replace value.
 
 ## GPIO PIN
 
